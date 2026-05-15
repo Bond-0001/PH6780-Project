@@ -1,0 +1,21 @@
+prometheus.remote_write "metrics_service" {
+  endpoint {
+    url = "[Insert Prometheus Data Source URL Here]"
+
+    basic_auth {
+      username = "[Insert Username Here]"
+      password = sys.env("GCLOUD_RW_API_KEY")
+    }
+  }
+}
+
+prometheus.scrape "arduino" {
+  targets = [
+    {
+      __address__ = "localhost:8000",
+    },
+  ]
+
+  forward_to = [prometheus.remote_write.metrics_service.receiver]
+}
+
